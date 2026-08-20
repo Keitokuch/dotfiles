@@ -1,7 +1,9 @@
-# Login shell startup files.
-shell/profile               ~/.profile
+# Login shell startup files. ~/.profile and ~/.zprofile are deliberately NOT
+# symlinked: they are local stubs created by shell.deploy.after so third-party
+# installers that append to them cannot write into this repo.
+shell/profile               ~/.profile.shared
 shell/profile.$OS           ~/.profile.native
-shell/zprofile              ~/.zprofile
+shell/zprofile              ~/.zprofile.shared
 shell/zshenv                ~/.zshenv
 shell/zshrc                 ~/.zshrc
 shell/zshrc.$OS             ~/.zshrc.native

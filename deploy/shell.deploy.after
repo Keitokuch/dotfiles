@@ -26,3 +26,49 @@ if [[ ! -d "$P10K_DIR" ]]; then
         echo "WARN: git not found; skipping powerlevel10k install" >&2
     fi
 fi
+
+# Create local stub entry points for ~/.profile and ~/.zprofile.
+#
+# These two files are NOT symlinked into the repo on purpose. Installers such as
+# jget, rustup, uv, conda, and nvm append `source ...` lines to the login
+# profiles, and `>>` follows a symlink -- so a symlinked ~/.profile means those
+# appends land in tracked files and show up as repo churn on every install. The
+# stub is a regular, untracked file: it sources the repo copy first, and any
+# third-party append lands harmlessly below that.
+install_profile_stub() {
+    local stub="$1"
+    local shared="$2"
+    local line="[ -f \"$shared\" ] && . \"$shared\""
+    local tmp
+
+    if [[ -L "$stub" ]]; then
+        rm -- "$stub"
+        echo ">>> replaced symlinked $stub with a local stub"
+    fi
+
+    if [[ ! -e "$stub" ]]; then
+        printf '%s\n' \
+            "# Local login shell entry point. Not tracked in the dotfiles repo so that" \
+            "# third-party installers can safely append to it. Machine-specific settings" \
+            "# belong in ~/.profile.local, not here." \
+            "$line" > "$stub"
+        echo ">>> created $stub"
+        return 0
+    fi
+
+    if grep -qsF -- "$shared" "$stub"; then
+        return 0
+    fi
+
+    # Pre-existing file without the include: prepend it so repo config still
+    # loads before whatever the file already contains.
+    tmp="$(mktemp)"
+    printf '%s\n' "$line" > "$tmp"
+    cat "$stub" >> "$tmp"
+    cat "$tmp" > "$stub"
+    rm -f "$tmp"
+    echo ">>> added $shared include to existing $stub"
+}
+
+install_profile_stub "$HOME/.profile" "$HOME/.profile.shared"
+install_profile_stub "$HOME/.zprofile" "$HOME/.zprofile.shared"

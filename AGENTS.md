@@ -37,13 +37,15 @@ Deploy behavior:
 - Directory destinations ending in `/` are created before symlinking.
 - A matching `deploy/<group>.deploy.after` hook runs after that group.
 
-The `shell` post-hook compiles terminfo entries into `~/.terminfo`, runs `git config --global include.path ~/.gitconfig.shared`, and clones powerlevel10k into `~/.p10k` if missing. That clone needs network access.
+The `shell` post-hook compiles terminfo entries into `~/.terminfo`, runs `git config --global include.path ~/.gitconfig.shared`, creates the local `~/.profile` and `~/.zprofile` stubs, and clones powerlevel10k into `~/.p10k` if missing. That clone needs network access.
 
 ## Shell And Zsh
 
+`~/.profile` and `~/.zprofile` are deliberately **not** symlinks into this repo. They are small regular files created by `deploy/shell.deploy.after` that source `~/.profile.shared` and `~/.zprofile.shared`, which are the symlinks to `shell/profile` and `shell/zprofile`. Installers such as jget, rustup, uv, conda, and nvm append `source ...` lines to the login profiles, and `>>` follows a symlink, so a symlinked `~/.profile` would let those appends land in tracked files. With the stub in place, third-party appends land in the untracked local file below the repo include. Do not change these two destinations back to direct symlinks.
+
 `shell/profile` is the portable environment file. It guards against double sourcing with `_DOTFILES_PROFILE_LOADED`, prepends `~/.local/bin`, sets `EDITOR` based on `nvim`, sets `TERM=xterm-256color`, then sources `~/.profile.native`, `~/.profile.local`, and `~/.local/bin/env` if present.
 
-`shell/zprofile` sources `~/.profile` for login shells. `shell/zshenv` also sources `~/.profile`, so non-interactive zsh commands get the same environment.
+`shell/zprofile` sources `~/.profile` for login shells. `shell/zshenv` also sources `~/.profile`, so non-interactive zsh commands get the same environment. Both go through the stub.
 
 `shell/zshrc` is standalone interactive zsh configuration. It does not load oh-my-zsh. It sets up cached `compinit`, history, keybindings, color aliases, git aliases, tmux refresh-on-cd, OS/local interactive overrides, and powerlevel10k. It prefers `${P10K_DIR:-/usr/local/share/powerlevel10k}` and falls back to `~/.p10k`.
 
@@ -52,6 +54,7 @@ Machine-specific shell overrides belong outside the repo in:
 - `~/.profile.local`
 - `~/.zshrc.local`
 - `~/.local/bin/env`
+- `~/.profile` and `~/.zprofile`, for lines written by third-party installers
 
 ## Neovim
 

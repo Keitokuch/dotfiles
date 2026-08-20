@@ -1,2 +1,3 @@
 # ZSH login shell - source portable profile
+# Deployed to ~/.zprofile.shared; the local ~/.zprofile stub sources this.
 source ~/.profile
