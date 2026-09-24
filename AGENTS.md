@@ -43,7 +43,7 @@ The `shell` post-hook compiles terminfo entries into `~/.terminfo`, runs `git co
 
 `~/.profile` and `~/.zprofile` are deliberately **not** symlinks into this repo. They are small regular files created by `deploy/shell.deploy.after` that source `~/.profile.shared` and `~/.zprofile.shared`, which are the symlinks to `shell/profile` and `shell/zprofile`. Installers such as jget, rustup, uv, conda, and nvm append `source ...` lines to the login profiles, and `>>` follows a symlink, so a symlinked `~/.profile` would let those appends land in tracked files. With the stub in place, third-party appends land in the untracked local file below the repo include. Do not change these two destinations back to direct symlinks.
 
-`shell/profile` is the portable environment file. It guards against double sourcing with `_DOTFILES_PROFILE_LOADED`, prepends `~/.local/bin`, sets `EDITOR` based on `nvim`, sets `TERM=xterm-256color`, then sources `~/.profile.native`, `~/.profile.local`, and `~/.local/bin/env` if present.
+`shell/profile` is the portable environment file. It guards against double sourcing with `_DOTFILES_PROFILE_LOADED`, prepends `~/.local/bin`, adds `~/.docker/bin` when present, sets `EDITOR` based on `nvim`, sets `TERM=xterm-256color`, then sources `~/.profile.native`, `~/.profile.local`, and `~/.local/bin/env` if present. The macOS native profile also adds `~/go/bin` to `PATH`.
 
 `shell/zprofile` sources `~/.profile` for login shells. `shell/zshenv` also sources `~/.profile`, so non-interactive zsh commands get the same environment. Both go through the stub.
 

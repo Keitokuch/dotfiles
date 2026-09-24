@@ -3,11 +3,12 @@
 # which login shells and .zshenv source. Guard against re-running on nested
 # shells so PATH and similar vars don't accumulate duplicates.
 [[ -n "$_DOTFILES_PROFILE_LOADED" ]] && return
-_DOTFILES_PROFILE_LOADED=1
+export _DOTFILES_PROFILE_LOADED=1
 
 # User environment
 export MANPATH="/usr/local/man:$MANPATH"
 export PATH="$HOME/.local/bin:$PATH"
+[[ -d "$HOME/.docker/bin" ]] && export PATH="$PATH:$HOME/.docker/bin"
 
 if (( $+commands[nvim] )) 2>/dev/null; then
     export EDITOR='nvim'
