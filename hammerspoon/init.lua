@@ -1,5 +1,8 @@
 -- hs.application.enableSpotlightForNameSearches(true)
 
+-- Allow the `hs` CLI (e.g. `hs -c 'return hs.console.getConsole()'` to read the log)
+require("hs.ipc")
+
 -- AppToggle
 local app_mod = "alt"
 local apps = {
